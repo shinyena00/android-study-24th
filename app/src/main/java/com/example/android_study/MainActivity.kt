@@ -3,307 +3,251 @@ package com.example.android_study
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.android_study.ui.theme.AndroidstudyTheme
-import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.IconButton
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.example.android_study.ui.theme.AndroidstudyTheme
+import kotlinx.coroutines.selects.select
+import androidx.compose.ui.tooling.preview.Preview
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+
         setContent {
-            AndroidstudyTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
-            }
+            MainScreen()
         }
     }
 }
 
-data class Post(
-    var id : Int,
-    var userName : String,
-    var title : String,
-    var mainImage : Int,
-    var subImages : List<Int>
-)
+data class User(val name: String, val age: Int)
+
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    val dummy = listOf(
-        Post(1, "player1", "bed", R.drawable.bed, listOf(R.drawable.player1, R.drawable.sub1,R.drawable.sub2, R.drawable.sub3, R.drawable.sub4)),
-        Post(1, "player2", "clover", R.drawable.clover, listOf(R.drawable.player2, R.drawable.sub1,R.drawable.sub2, R.drawable.sub3, R.drawable.sub4)),
-        Post(1, "player3", "flower", R.drawable.flower, listOf(R.drawable.player3, R.drawable.sub1,R.drawable.sub2, R.drawable.sub3, R.drawable.sub4)),
-        Post(1, "player4", "sea", R.drawable.sea, listOf(R.drawable.player4, R.drawable.sub1,R.drawable.sub2, R.drawable.sub3, R.drawable.sub4))
+fun MainScreen() {
+    // TODO 1. 현재 선택된 탭 상태를 만들어보세요.
+    // 힌트: remember, mutableStateOf 사용
+    var selectedTab by remember { mutableStateOf(0) }
 
-    )
-    var selected by remember { mutableStateOf<Post?>(null) }
-    if(selected == null){
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black)
-                .verticalScroll(rememberScrollState())
-        ){
-            //배너
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(300.dp),
-                contentAlignment = Alignment.Center
-            ){
-                Image(
-                    painter = painterResource(id = R.drawable.apple),
-                    contentDescription = "Banner",
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
-                        }
-                        .drawWithContent{
-                            val gradient = Brush.verticalGradient(
-                                colors = listOf(
-                                    Color.Black,
-                                    Color.Black.copy(alpha = 0.5f),
-                                    Color.Black.copy(alpha = 0.3f),
-                                    Color.Transparent
-                                )
-                            )
-                            drawContent()
-                            drawRect(
-                                brush = gradient,
-                                blendMode = BlendMode.DstIn
-                            )
-                        },
-                    contentScale = ContentScale.Crop
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                NavigationBarItem(
+                    selected = selectedTab == 0,
+                    onClick = { selectedTab = 0 },
+                    icon = { Icon(Icons.Default.Home, contentDescription = null) },
+                    label = { Text("홈") }
                 )
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ){
-                    Text(text = "Find your own taste", color = Color.White)
-                }
-            }
-            Spacer(modifier = Modifier.height(24.dp))
-            //중간 글
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ){
-                Text( "Popular", color = Color.White)
-                Text("see All >", color = Color.White)
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-            //두 줄로 게시물 보여주기
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ){
-                Column(
-                    modifier = Modifier.weight(1f),
-                ){
-                    dummy.filterIndexed { index,  _ -> index % 2 == 1}.forEach {post ->
-                        Column (
-                            modifier = Modifier.clickable { selected = post }
-                        ){
-                            Spacer(modifier = Modifier.height(5.dp))
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 1.dp),
-                                horizontalArrangement = Arrangement.Start,
-                                verticalAlignment = Alignment.CenterVertically
-                            ){
-                                Text(post.title, color = Color.Gray)
-                            }
-                            Image(
-                                painter = painterResource(id = post.mainImage),
-                                contentDescription = post.title,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .wrapContentHeight()
-                                    .clip(RoundedCornerShape(12.dp)),
-                                contentScale = ContentScale.FillWidth
-                            )
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 1.dp),
-                                horizontalArrangement = Arrangement.End,
-                                verticalAlignment = Alignment.CenterVertically
-                            ){
-                                Text(post.userName, color = Color.DarkGray)
-                            }
-                        }
-                    }
-                }
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy((16.dp))
-                ){
 
-                    dummy.filterIndexed { index,  _ -> index % 2 == 0}.forEach {post ->
-                        Column (
-                            modifier = Modifier.clickable { selected = post }
-                        ){
-                            Spacer(modifier = Modifier.height(5.dp))
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 1.dp),
-                                horizontalArrangement = Arrangement.Start,
-                                verticalAlignment = Alignment.CenterVertically
-                            ){
-                                Text(post.title, color = Color.Gray)
-                            }
-                            Image(
-                                painter = painterResource(id = post.mainImage),
-                                contentDescription = post.title,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .wrapContentHeight()
-                                    .clip(RoundedCornerShape(12.dp)),
-                                contentScale = ContentScale.FillWidth
-                            )
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 1.dp),
-                                horizontalArrangement = Arrangement.End,
-                                verticalAlignment = Alignment.CenterVertically
-                            ){
-                                Text(post.userName, color = Color.DarkGray)
-                            }
-                        }
-                    }
-                }
-            }
+                NavigationBarItem(
+                    selected = selectedTab == 1,
+                    // TODO 2. 검색 탭을 누르면 selectedTab이 1이 되도록 작성하세요.
+                    onClick = { selectedTab = 1 },
+                    icon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    label = { Text("검색") }
+                )
 
+                NavigationBarItem(
+                    selected = selectedTab == 2,
+                    // TODO 3. 마이페이지 탭을 누르면 selectedTab이 2가 되도록 작성하세요.
+                    onClick = { selectedTab = 2},
+                    icon = { Icon(Icons.Default.Person, contentDescription = null) },
+                    label = { Text("마이") }
+                )
+            }
+        }
+    ) { innerPadding ->
+        Box(modifier = Modifier.padding(innerPadding)) {
+            // TODO 4. selectedTab 값에 따라 다른 화면을 보여주세요.
+            when ( selectedTab ) {
+                0 -> HomeFlowScreen()
+                1 -> SearchScreen()
+                2 -> ProfileScreen()
+            }
         }
     }
-    //계정 상세
-    else{
-        val post = selected!!
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black)
-        ){
-            Image(
-                painter = painterResource(id = post.subImages[0]),
-                contentDescription = "Background",
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
-            )
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background((Color.Black.copy(alpha = 0.4f)))
-            )
-            IconButton(
-                onClick = { selected = null },
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(16.dp)
-            ){
-                Text("X", color = Color.White, fontSize = 24.sp)
-            }
-
-            Column (
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(start = 16.dp)
-                    .width(140.dp)
-                    .fillMaxHeight()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ){
-                Spacer(modifier = Modifier.height(40.dp))
-
-                //사진들 옆에 나오는 거
-                post.subImages.drop(1).forEach { imageRes ->
-                    Image(
-                        painter = painterResource(id = imageRes),
-                        contentDescription = "sub image",
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(180.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .border(width = 2.dp, color = Color.Black, shape = RoundedCornerShape(12.dp)),
-                        contentScale = ContentScale.Crop
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                }
-            }
-
-            Text(
-                text = "@${post.userName}",
-                color = Color.White,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 24.dp, bottom = 24.dp)
-            )
-        }
-    }
-
-
 }
+
+@Composable
+fun HomeFlowScreen() {
+    // TODO 5. 선택된 사용자를 저장할 상태를 만들어보세요.
+    // 처음에는 아무도 선택되지 않았으므로 null입니다.
+    var selectedUser by remember { mutableStateOf<User?>(null) }
+
+    if (selectedUser == null) {
+        UserListScreen(
+            onClick = { user ->
+                // TODO 6. 클릭한 user를 selectedUser에 저장하세요.
+                selectedUser = user
+            }
+        )
+    } else {
+        UserDetailScreen(
+            user = selectedUser!!,
+            onBack = {
+                // TODO 7. 뒤로가기 버튼을 누르면 다시 목록으로 돌아가도록 null을 넣으세요.
+                selectedUser =  null
+            }
+        )
+    }
+}
+
+@Composable
+fun UserListScreen(onClick: (User) -> Unit) {
+    val users = listOf(
+        User("준이", 23),
+        User("준삼", 30),
+        User("준사", 20)
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        Text("홈 화면", style = MaterialTheme.typography.headlineMedium)
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // TODO 8. 세로 리스트를 만들기 위한 컴포넌트를 작성하세요.
+        LazyColumn {
+            // TODO 9. users 리스트를 하나씩 꺼내 화면에 보여주세요.
+            items(users) { user ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp)
+                        .clickable {
+                            // TODO 10. 카드를 누르면 현재 user를 onClick으로 전달하세요.
+                            onClick(user)
+                        }
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(text = user.name)
+                        Text(text = "${user.age}세")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun UserDetailScreen(user: User, onBack: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        Text("상세 화면", style = MaterialTheme.typography.headlineMedium)
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // TODO 11. 전달받은 user의 이름과 나이를 출력하세요.
+        Text("이름: ${user.name}")
+        Text("나이: ${user.age}")
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(
+            // TODO 12. 버튼을 누르면 onBack 함수가 실행되게 하세요.
+            onClick = onBack
+        ) {
+            Text("뒤로가기")
+        }
+    }
+}
+
+@Composable
+fun SearchScreen() {
+    // TODO 13. 검색어를 저장할 상태를 만들어보세요.
+    var keyword by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        Text("검색 화면", style = MaterialTheme.typography.headlineMedium)
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        TextField(
+            // TODO 14. 현재 검색어 상태를 연결하세요.
+            value = keyword,
+
+            // TODO 15. 입력값이 바뀌면 keyword에 저장하세요.
+            onValueChange = { keyword = it },
+
+            label = { Text("검색어 입력") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text("입력한 검색어: $keyword")
+    }
+}
+
+@Composable
+fun ProfileScreen() {
+    // TODO 16. 좋아요 상태를 만들어보세요.
+    var liked by remember { mutableStateOf(false) }
+
+    // TODO 17. count 상태를 만들어보세요.
+    var count by remember { mutableStateOf(0) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        Text("마이페이지", style = MaterialTheme.typography.headlineMedium)
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text("여기는 마이페이지 탭입니다.")
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(
+            onClick = {
+                // TODO 18. 버튼을 누르면 liked 값이 반대로 바뀌게 하세요.
+                liked = !liked
+            }
+        ) {
+            Text(if (liked) "좋아요 취소" else "좋아요")
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(
+            onClick = {
+                // TODO 19. 버튼을 누르면 count가 1씩 증가하게 하세요.
+                count += 1
+            }
+        ) {
+            Text("Count: $count")
+        }
+    }
+}
+
 
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+fun MainScreenPreviw(){
     AndroidstudyTheme {
-        Greeting("Android")
+        MainScreen()
     }
+
 }
+
+
